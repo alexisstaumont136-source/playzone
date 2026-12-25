@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="PLAYZONE : joue gratuitement à des mini-jeux en ligne.">
+<meta name="theme-color" content="#090b14">
+<title>PLAYZONE — Mini-jeux gratuits</title>
+<style>
+:root{--bg:#080a12;--panel:#111526;--panel2:#171d32;--text:#f4f6ff;--muted:#a3acc7;--cyan:#25e6ff;--pink:#ff3cac;--purple:#8b5cf6;--line:#29324e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#172044 0,transparent 38%),radial-gradient(ellipse at 90% 10%,#31133d 0,transparent 30%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:#090b14eF;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{max-width:1120px;margin:auto;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-size:25px;font-weight:1000;letter-spacing:2px}.logo span{color:var(--cyan);text-shadow:0 0 16px #25e6ff99}
+.pill{border:1px solid #25e6ff66;color:var(--cyan);border-radius:999px;padding:8px 13px;font-size:12px;font-weight:800;letter-spacing:.8px}
+main{max-width:1120px;margin:auto;padding:38px 22px 70px}
+.hero{text-align:center;padding:35px 10px 38px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:900;letter-spacing:3px;text-transform:uppercase}
+h1{font-size:clamp(38px,7vw,68px);line-height:1.02;margin:13px 0;background:linear-gradient(90deg,#fff,#a5f5ff 45%,#ff91d2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:590px;margin:0 auto 22px;line-height:1.6}
+.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.stat{background:#12182a;border:1px solid var(--line);border-radius:12px;padding:9px 14px;color:#cbd5ee;font-size:13px}
+.section-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:12px 0 18px}.section-title h2{margin:0;font-size:23px}.section-title p{margin:0;color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.game-card{background:linear-gradient(145deg,#171e34,#101526);border:1px solid var(--line);border-radius:18px;padding:17px;text-align:left;color:var(--text);cursor:pointer;transition:.2s;min-height:178px}
+.game-card:hover{transform:translateY(-4px);border-color:#25e6ff99;box-shadow:0 12px 35px #25e6ff12}
+.game-icon{font-size:31px;width:55px;height:55px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#25e6ff20,#ff3cac20);border:1px solid #ffffff12;margin-bottom:15px}
+.game-card h3{margin:0 0 6px;font-size:17px}.game-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.4}
+.tag{display:inline-block;margin-top:12px;font-size:10px;color:var(--cyan);font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.play-area{margin-top:30px;background:linear-gradient(145deg,#141b30,#0e1322);border:1px solid var(--line);border-radius:22px;padding:22px;min-height:300px}
+.play-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.play-head h2{margin:0;font-size:22px}.sub{color:var(--muted);font-size:13px}
+button{font:inherit}.btn{background:linear-gradient(90deg,#13cce8,#8b5cf6);color:#07101b;border:0;border-radius:10px;padding:10px 15px;font-weight:900;cursor:pointer}.btn.secondary{background:#222b45;color:#eaf1ff;border:1px solid #3b486c}.btn:hover{filter:brightness(1.12)}
+.hidden{display:none!important}.center{text-align:center}.game-message{color:var(--muted);font-size:14px;margin:10px 0 15px}
+#snakeCanvas{width:min(100%,420px);height:auto;background:#080d19;border:1px solid #34405e;border-radius:12px;display:block;margin:15px auto}
+.dpad{display:grid;grid-template-columns:repeat(3,44px);gap:5px;justify-content:center;margin-top:10px}.dpad button{height:40px}
+.grid2048{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,360px);margin:16px auto;padding:9px;background:#303b59;border-radius:12px;touch-action:pan-y}
+.tile{aspect-ratio:1;border-radius:8px;background:#1a2339;display:grid;place-items:center;font-size:clamp(19px,5vw,29px);font-weight:950;color:#eaf8ff}
+.tile[data-v="2"]{background:#25475b}.tile[data-v="4"]{background:#27677a}.tile[data-v="8"]{background:#087e94}.tile[data-v="16"]{background:#6b43a8}.tile[data-v="32"]{background:#a33f9a}.tile[data-v="64"]{background:#d13e79}.tile[data-v="128"],.tile[data-v="256"],.tile[data-v="512"],.tile[data-v="1024"],.tile[data-v="2048"]{background:#d59b32;color:#17101a}
+#reactionBox{width:min(100%,520px);height:210px;margin:18px auto;border:1px solid #435071;border-radius:18px;background:#202a43;display:grid;place-items:center;text-align:center;padding:20px;cursor:pointer;font-size:22px;font-weight:900;user-select:none}
+#reactionBox.ready{background:#a52a56}#reactionBox.go{background:#087f72}#reactionBox.early{background:#7c2d35}
+.memory{display:grid;grid-template-columns:repeat(4, minmax(55px,80px));gap:9px;justify-content:center;margin:18px auto}
+.mem-card{aspect-ratio:1;border:1px solid #445071;background:#202a43;border-radius:12px;font-size:26px;cursor:pointer;color:white}.mem-card.open{background:#183c55;border-color:var(--cyan)}
+footer{text-align:center;color:#76819e;font-size:12px;border-top:1px solid var(--line);padding:24px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){main{padding:24px 14px 45px}.nav{padding:13px 15px}.cards{gap:10px}.game-card{padding:13px;min-height:160px}.play-area{padding:15px}.section-title{align-items:start;flex-direction:column}}
+
+.records{margin:28px 0 8px}.record-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.record{background:#11182a;border:1px solid var(--line);border-radius:13px;padding:13px;display:flex;flex-direction:column;gap:7px;color:var(--muted);font-size:12px}.record strong{font-size:23px;color:var(--cyan)}
+.big-action{display:block;width:min(100%,360px);height:150px;margin:20px auto;background:linear-gradient(135deg,#25e6ff,#8b5cf6);border:0;border-radius:20px;color:#07101b;font-size:30px;font-weight:1000;cursor:pointer;box-shadow:0 12px 35px #25e6ff25}
+#targetArena{position:relative;width:min(100%,520px);height:260px;margin:16px auto;background:#0a1020;border:1px solid #34405e;border-radius:16px;overflow:hidden}
+#targetDot{position:absolute;width:42px;height:42px;border-radius:50%;border:5px solid #ffc0e8;background:#ff3cac;box-shadow:0 0 20px #ff3cac;cursor:pointer;left:45%;top:45%;display:none}
+@media(max-width:600px){.record-grid{grid-template-columns:repeat(2,1fr)}}
+
+body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(3px);opacity:.35}
+body:before{width:260px;height:260px;left:-100px;top:35%;background:radial-gradient(circle,#25e6ff55,transparent 70%);animation:floatGlow 9s ease-in-out infinite}
+body:after{width:320px;height:320px;right:-130px;bottom:5%;background:radial-gradient(circle,#ff3cac55,transparent 70%);animation:floatGlow 11s ease-in-out infinite reverse}
+@keyframes floatGlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-35px)}}
+.hero{position:relative;overflow:hidden;border:1px solid #ffffff0d;border-radius:26px;background:linear-gradient(120deg,#121a30aa,#25133566);box-shadow:0 20px 70px #0005}
+.hero:before{content:"✦  ✧      ✦       ✧";position:absolute;inset:15px auto auto 18px;color:#8cefff55;letter-spacing:24px;font-size:19px;pointer-events:none}
+.game-card{position:relative;overflow:hidden}
+.game-card:after{content:"";position:absolute;width:110px;height:110px;right:-55px;bottom:-60px;border-radius:50%;background:#25e6ff12;transition:.25s}
+.game-card:hover:after{transform:scale(1.8);background:#ff3cac18}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.home-btn{background:#1b2540;color:#eaf1ff;border:1px solid #25e6ff66;border-radius:999px;padding:9px 14px;font-weight:900;cursor:pointer}
+.home-btn:hover{background:#263653;border-color:var(--cyan)}
+.extra-game-box{width:min(100%,520px);margin:18px auto;padding:18px;background:#0b1120;border:1px solid #34405e;border-radius:16px}
+.game-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px}
+.game-input{width:min(100%,220px);padding:12px;border-radius:10px;border:1px solid #465477;background:#0a1020;color:white;font:inherit;text-align:center}
+.choice-btn{min-width:76px;padding:13px;border-radius:12px;border:1px solid #455273;background:#202a43;color:white;font-size:23px;cursor:pointer}
+.choice-btn:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.mole-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:330px;margin:15px auto}
+.mole-cell{aspect-ratio:1;border:1px solid #405071;border-radius:13px;background:#18223a;color:white;font-size:30px;cursor:pointer}
+.mole-cell.active{background:#54234f;border-color:#ff3cac;box-shadow:0 0 20px #ff3cac55}
+.color-swatch{width:58px;height:58px;border:3px solid #ffffff55;border-radius:14px;cursor:pointer}
+.simon-pad{display:grid;grid-template-columns:repeat(2,100px);gap:10px;justify-content:center;margin:18px auto}
+.simon-pad button{height:85px;border:0;border-radius:16px;opacity:.8;cursor:pointer}
+@media(max-width:480px){.nav-actions{gap:6px}.home-btn{padding:8px 10px;font-size:12px}.simon-pad{grid-template-columns:repeat(2,minmax(75px,100px))}}
+
+/* Profil joueur et classement local */
+#profileGate{position:fixed;inset:0;z-index:30;background:#050812ed;display:grid;place-items:center;padding:18px}
+#profileGate .gate-card{width:min(100%,440px);padding:26px;border-radius:22px;border:1px solid #25e6ff66;background:linear-gradient(145deg,#17213a,#111426);box-shadow:0 20px 90px #000b}
+#profileGate h2{margin:0 0 8px;font-size:26px}
+#profileGate p{color:var(--muted);line-height:1.5}
+#profileGate input,#profileGate select{width:100%;padding:13px;border-radius:10px;border:1px solid #465477;background:#0a1020;color:white;font:inherit;margin:7px 0 13px}
+#profileGate label{display:block;text-align:left;font-size:13px;color:#cbd5ee;font-weight:800}
+#profileError{color:#ff8ebc;min-height:20px;font-size:13px}
+#globalLeaderboard{margin:26px 0;padding:20px;border:1px solid #25e6ff55;border-radius:20px;background:linear-gradient(145deg,#10192c,#171126)}
+#globalLeaderboard .leader-row{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:10px;padding:12px 8px;border-bottom:1px solid #ffffff12}
+#globalLeaderboard .leader-row:last-child{border-bottom:0}
+#globalLeaderboard .rank{font-size:20px;font-weight:1000;color:var(--cyan)}
+#globalLeaderboard .leader-name{font-weight:900}
+#globalLeaderboard .leader-country{font-size:12px;color:var(--muted)}
+#globalLeaderboard .leader-points{font-weight:900;color:#f6d77a}
+#globalStatus{font-size:12px;color:var(--muted);margin-top:8px}
+.profile-chip{font-size:12px;color:#b9f6ff;border:1px solid #25e6ff55;border-radius:999px;padding:8px 11px}
+</style>
+</head>
+<body>
+
+<div id="profileGate" class="hidden">
+  <div class="gate-card center">
+    <div class="eyebrow">BIENVENUE SUR PLAYZONE</div>
+    <h2>Crée ton profil joueur 🌍</h2>
+    <p>Crée ton profil joueur. Tes scores seront sauvegardés sur cet appareil.</p>
+    <form id="profileForm">
+      <label for="playerName">Ton pseudo</label>
+      <input id="playerName" maxlength="18" minlength="3" required placeholder="Ex. ShadowX" autocomplete="nickname">
+      <label for="playerCountry">Ton pays</label>
+      <select id="playerCountry" required>
+        <option value="">Choisir un pays</option>
+        <option value="Belgique">🇧🇪 Belgique</option><option value="France">🇫🇷 France</option>
+        <option value="Suisse">🇨🇭 Suisse</option><option value="Canada">🇨🇦 Canada</option>
+        <option value="Luxembourg">🇱🇺 Luxembourg</option><option value="Maroc">🇲🇦 Maroc</option>
+        <option value="Algérie">🇩🇿 Algérie</option><option value="Tunisie">🇹🇳 Tunisie</option>
+        <option value="Espagne">🇪🇸 Espagne</option><option value="Italie">🇮🇹 Italie</option>
+        <option value="Allemagne">🇩🇪 Allemagne</option><option value="Royaume-Uni">🇬🇧 Royaume-Uni</option>
+        <option value="États-Unis">🇺🇸 États-Unis</option><option value="Brésil">🇧🇷 Brésil</option>
+        <option value="Autre">🌍 Autre</option>
+      </select>
+      <button class="btn" type="submit" style="width:100%">Entrer dans PLAYZONE</button>
+    </form>
+    <div id="profileError"></div>
+    <div class="sub">Profil invité enregistré sur cet appareil. Pour le retrouver sur un autre appareil, il faudra ajouter une connexion par e-mail.</div>
+  </div>
+</div>
+
+<header><div class="nav"><div class="logo">PLAY<span>ZONE</span></div><div class="nav-actions"><div class="pill">ARCADE GRATUITE</div><button class="profile-chip" id="profileChip" type="button" onclick="pzSwitchPlayer()">👤 Joueur · Changer</button><button class="home-btn" onclick="backHome()">⌂ Accueil</button></div></div></header>
+<main>
+<section class="hero">
+<div class="eyebrow">Prêt à jouer ?</div>
+<h1>LE FUN COMMENCE ICI.</h1>
+<p>Des mini-jeux rapides, gratuits et accessibles directement dans ton navigateur. Choisis ton défi et bats tes records !</p>
+<div class="stats"><div class="stat">🎮 14 mini-jeux</div><div class="stat">⚡ Sans téléchargement</div><div class="stat">✨ 100 % gratuit</div></div>
+</section>
+<section>
+<div class="section-title"><h2>Choisis ton jeu</h2><p>Un clic et c'est parti.</p></div>
+<div class="cards">
+<button class="game-card" onclick="showGame('snake')"><div class="game-icon">🐍</div><h3>Snake Neon</h3><p>Mange les points et évite de te mordre la queue.</p><span class="tag">Arcade · Clavier</span></button>
+<button class="game-card" onclick="showGame('2048')"><div class="game-icon">🔢</div><h3>2048</h3><p>Fusionne les nombres pour atteindre 2048.</p><span class="tag">Réflexion · Clavier</span></button>
+<button class="game-card" onclick="showGame('reaction')"><div class="game-icon">⚡</div><h3>Réflexe éclair</h3><p>Attends le vert et clique le plus vite possible.</p><span class="tag">Réflexes · Souris</span></button>
+<button class="game-card" onclick="showGame('memory')"><div class="game-icon">🧠</div><h3>Mémo Néon</h3><p>Retrouve les paires de symboles identiques.</p><span class="tag">Mémoire · Souris</span></button>
+<button class="game-card" onclick="showGame('clicker')"><div class="game-icon">👆</div><h3>Clicker Turbo</h3><p>Fais le plus de clics possible en 10 secondes.</p><span class="tag">Vitesse · Souris</span></button>
+<button class="game-card" onclick="showGame('target')"><div class="game-icon">🎯</div><h3>Chasse aux cibles</h3><p>Vise les cibles qui apparaissent avant qu'elles disparaissent.</p><span class="tag">Précision · Souris</span></button>
+<button class="game-card" onclick="showGame('rps')"><div class="game-icon">✊</div><h3>Chifoumi</h3><p>Pierre, feuille ou ciseaux : bats l'ordinateur.</p><span class="tag">Duel · Souris</span></button>
+<button class="game-card" onclick="showGame('guess')"><div class="game-icon">🔮</div><h3>Nombre secret</h3><p>Devine le nombre mystère entre 1 et 100.</p><span class="tag">Logique · Réflexion</span></button>
+<button class="game-card" onclick="showGame('coin')"><div class="game-icon">🪙</div><h3>Pile ou face</h3><p>Lance la pièce et tente ta chance.</p><span class="tag">Chance · Souris</span></button>
+<button class="game-card" onclick="showGame('math')"><div class="game-icon">➗</div><h3>Défi calcul</h3><p>Résous un maximum de calculs rapidement.</p><span class="tag">Cerveau · Calcul</span></button>
+<button class="game-card" onclick="showGame('mole')"><div class="game-icon">🐹</div><h3>Tap' souris</h3><p>Attrape les petites souris avant la fin du chrono.</p><span class="tag">Arcade · Vitesse</span></button>
+<button class="game-card" onclick="showGame('typing')"><div class="game-icon">⌨️</div><h3>Clavier express</h3><p>Recopie la phrase le plus vite possible.</p><span class="tag">Dactylo · Clavier</span></button>
+<button class="game-card" onclick="showGame('color')"><div class="game-icon">🎨</div><h3>Couleur flash</h3><p>Retrouve la bonne couleur parmi les choix.</p><span class="tag">Observation · Souris</span></button>
+<button class="game-card" onclick="showGame('simon')"><div class="game-icon">🟣</div><h3>Mémo couleurs</h3><p>Mémorise et répète la séquence lumineuse.</p><span class="tag">Mémoire · Souris</span></button>
+</div>
+</section>
+
+<section id="globalLeaderboard">
+  <div class="section-title"><h2>🌍 Classement local</h2><p>Les meilleurs joueurs enregistrés sur cet appareil</p></div>
+  <div id="leaderboardRows"><div class="game-message">Chargement du classement…</div></div>
+  <div id="globalStatus">Classement enregistré dans ce navigateur. Les meilleurs scores de Snake, 2048, Clicker Turbo et Chasse aux cibles sont additionnés.</div>
+</section>
+<section class="records">
+<div class="section-title"><h2>🏆 Mes records</h2><p>Enregistrés sur cet appareil</p></div>
+<div class="record-grid">
+<div class="record"><span>🐍 Snake</span><strong id="recordSnake">0</strong></div>
+<div class="record"><span>🔢 2048</span><strong id="record2048">0</strong></div>
+<div class="record"><span>👆 Clicker</span><strong id="recordClicker">0</strong></div>
+<div class="record"><span>🎯 Cibles</span><strong id="recordTarget">0</strong></div>
+</div>
+</section>
+<section id="playArea" class="play-area hidden">
+<div class="play-head"><div><div class="sub">ZONE DE JEU</div><h2 id="gameTitle">Jeu</h2></div><button class="btn secondary" onclick="backHome()">← Tous les jeux</button></div>
+<div id="snakeGame" class="hidden center"><div class="game-message">Utilise les flèches du clavier ou les boutons. Sur mobile, utilise les boutons.</div><div class="sub" id="snakeScore">Score : 0</div><canvas id="snakeCanvas" width="420" height="420"></canvas><button class="btn" onclick="startSnake()">Recommencer</button><div class="dpad"><span></span><button class="btn secondary" onclick="setDir(0,-1)">▲</button><span></span><button class="btn secondary" onclick="setDir(-1,0)">◀</button><button class="btn secondary" onclick="setDir(0,1)">▼</button><button class="btn secondary" onclick="setDir(1,0)">▶</button></div></div>
+<div id="2048Game" class="hidden center"><div class="game-message">Utilise les flèches du clavier ou glisse sur la grille. Objectif : 2048 !</div><div class="sub" id="score2048">Score : 0</div><div class="grid2048" id="grid2048"></div><button class="btn" onclick="new2048()">Nouvelle partie</button></div>
+<div id="reactionGame" class="hidden center"><div class="game-message">Clique sur la zone. Attends qu'elle devienne verte, puis clique le plus vite possible.</div><div id="reactionBox" onclick="reactionClick()">Clique ici pour commencer</div><div id="reactionResult" class="sub">Ton meilleur temps : —</div><button class="btn secondary" onclick="resetReaction()">Réinitialiser</button></div>
+<div id="memoryGame" class="hidden center"><div class="game-message">Retourne deux cartes et trouve toutes les paires.</div><div class="sub" id="memoryMoves">Coups : 0</div><div id="memoryGrid" class="memory"></div><button class="btn" onclick="newMemory()">Nouvelle partie</button></div>
+<div id="clickerGame" class="hidden center">
+<div class="game-message">Clique le plus vite possible pendant 10 secondes !</div>
+<div class="sub" id="clickerScore">Clics : 0 · Temps : 10 s</div>
+<button id="clickerButton" class="big-action" onclick="clickerTap()">CLIQUE !</button>
+<button class="btn secondary" onclick="startClicker()">Démarrer</button>
+</div>
+<div id="targetGame" class="hidden center">
+<div class="game-message">Clique sur les cibles roses. Tu as 20 secondes !</div>
+<div class="sub" id="targetScore">Cibles touchées : 0 · Temps : 20 s</div>
+<div id="targetArena"><button id="targetDot" onclick="hitTarget()" aria-label="Toucher la cible"></button></div>
+<button class="btn secondary" onclick="startTarget()">Démarrer</button>
+</div>
+<div id="rpsGame" class="hidden center">
+<div class="game-message">Choisis ton coup et affronte l'ordinateur !</div>
+<div class="game-actions"><button class="choice-btn" onclick="playRps('pierre')">✊</button><button class="choice-btn" onclick="playRps('feuille')">✋</button><button class="choice-btn" onclick="playRps('ciseaux')">✌️</button></div><div class="sub" id="rpsResult">À toi de jouer !</div></div>
+<div id="guessGame" class="hidden center"><div class="game-message">Trouve le nombre mystère entre 1 et 100.</div><div class="game-actions"><input class="game-input" id="guessInput" type="number" min="1" max="100" placeholder="Ton nombre"><button class="btn" onclick="tryGuess()">Tester</button><button class="btn secondary" onclick="newGuess()">Rejouer</button></div><div class="sub" id="guessResult">Entre un nombre.</div></div>
+<div id="coinGame" class="hidden center"><div class="game-message">Pile ou face ? Fais tourner la pièce !</div><div style="font-size:76px;margin:15px" id="coinFace">🪙</div><button class="btn" onclick="flipCoin()">Lancer la pièce</button><div class="sub" id="coinResult">Bonne chance !</div></div>
+<div id="mathGame" class="hidden center"><div class="game-message">Résous les calculs pour marquer des points.</div><div class="sub" id="mathScore">Score : 0</div><div class="extra-game-box"><div id="mathQuestion" style="font-size:32px;font-weight:900;margin:12px">Prêt ?</div><div class="game-actions"><input class="game-input" id="mathInput" type="number" placeholder="Réponse"><button class="btn" onclick="answerMath()">Valider</button><button class="btn secondary" onclick="newMath()">Commencer</button></div><div class="sub" id="mathFeedback">Appuie sur commencer.</div></div></div>
+<div id="moleGame" class="hidden center"><div class="game-message">Tape sur les souris ! Tu as 15 secondes.</div><div class="sub" id="moleScore">Score : 0 · Temps : 15 s</div><div class="mole-grid" id="moleGrid"></div><button class="btn secondary" onclick="startMole()">Démarrer</button></div>
+<div id="typingGame" class="hidden center"><div class="game-message">Recopie exactement la phrase ci-dessous.</div><div class="extra-game-box"><div id="typingPhrase" style="font-size:19px;font-weight:800;line-height:1.6">Le jeu commence ici.</div><div class="game-actions"><input class="game-input" style="width:min(100%,390px)" id="typingInput" placeholder="Tape la phrase ici"><button class="btn" onclick="checkTyping()">Vérifier</button><button class="btn secondary" onclick="newTyping()">Nouvelle phrase</button></div><div class="sub" id="typingResult">Prêt ?</div></div></div>
+<div id="colorGame" class="hidden center"><div class="game-message">Observe la couleur affichée puis trouve la même.</div><div id="colorPreview" style="width:110px;height:110px;border-radius:20px;margin:18px auto;border:3px solid white"></div><div class="game-actions" id="colorChoices"></div><div class="sub" id="colorResult">Trouve la bonne couleur !</div></div>
+<div id="simonGame" class="hidden center"><div class="game-message">Regarde la séquence puis reproduis-la dans le même ordre.</div><div class="sub" id="simonStatus">Niveau 1</div><div class="simon-pad"><button style="background:#ef476f" onclick="simonPress(0)"></button><button style="background:#06d6a0" onclick="simonPress(1)"></button><button style="background:#118ab2" onclick="simonPress(2)"></button><button style="background:#ffd166" onclick="simonPress(3)"></button></div><button class="btn secondary" onclick="startSimon()">Nouvelle séquence</button></div>
+</section>
+</main>
+<footer>© <span id="year"></span> PLAYZONE · Mini-jeux gratuits · 14 mini-jeux · Records sauvegardés</footer>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+function pzRecordKey(k){return 'pz_'+(window.pzProfileId||'guest')+'_'+k}
+function getRecord(k){return Number(localStorage.getItem(pzRecordKey(k))||0)}
+function saveRecord(k,v){if(v>getRecord(k)){localStorage.setItem(pzRecordKey(k),String(v));pzUpdateLocalLeaderboard()}updateRecords()}
+function updateRecords(){['snake','2048','clicker','target'].forEach(k=>{const el=document.getElementById('record'+k[0].toUpperCase()+k.slice(1));if(el)el.textContent=getRecord(k)})}
+updateRecords();
+const gameIds=['snakeGame','2048Game','reactionGame','memoryGame','clickerGame','targetGame','rpsGame','guessGame','coinGame','mathGame','moleGame','typingGame','colorGame','simonGame'];
+function showGame(g){document.getElementById('playArea').classList.remove('hidden');gameIds.forEach(id=>document.getElementById(id).classList.add('hidden'));document.getElementById(({snake:'snakeGame','2048':'2048Game',reaction:'reactionGame',memory:'memoryGame',clicker:'clickerGame',target:'targetGame',rps:'rpsGame',guess:'guessGame',coin:'coinGame',math:'mathGame',mole:'moleGame',typing:'typingGame',color:'colorGame',simon:'simonGame'})[g]).classList.remove('hidden');document.getElementById('gameTitle').textContent=({snake:'Snake Neon','2048':'2048',reaction:'Réflexe éclair',memory:'Mémo Néon',clicker:'Clicker Turbo',target:'Chasse aux cibles',rps:'Chifoumi',guess:'Nombre secret',coin:'Pile ou face',math:'Défi calcul',mole:'Tap souris',typing:'Clavier express',color:'Couleur flash',simon:'Mémo couleurs'})[g];document.getElementById('playArea').scrollIntoView({behavior:'smooth'});if(g==='snake')startSnake();if(g==='2048'&&!board2048.length)new2048();if(g==='memory')newMemory();if(g==='clicker')resetClicker();if(g==='target')resetTarget();if(g==='guess')newGuess();if(g==='math')newMath();if(g==='mole')buildMoles();if(g==='typing')newTyping();if(g==='color')newColor();if(g==='simon')startSimon();}
+function backHome(){stopSnake();clearInterval(moleTimer);moleActive=false;clearInterval(clickInterval);clickActive=false;clearInterval(targetInterval);targetActive=false;document.getElementById('playArea').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'});}
+let snakeTimer=null,snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}],food={x:14,y:10},dir={x:1,y:0},nextDir={x:1,y:0},snakePts=0,dead=false;
+const sc=document.getElementById('snakeCanvas'),ctx=sc.getContext('2d'),cell=21;
+function stopSnake(){if(snakeTimer)clearInterval(snakeTimer);snakeTimer=null;}
+function startSnake(){stopSnake();snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};nextDir={x:1,y:0};snakePts=0;dead=false;placeFood();drawSnake();document.getElementById('snakeScore').textContent='Score : 0';snakeTimer=setInterval(tickSnake,115);}
+function placeFood(){do{food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)}}while(snake.some(p=>p.x===food.x&&p.y===food.y));}
+function setDir(x,y){if(x!==-dir.x||y!==-dir.y)nextDir={x,y};}
+document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)&&!document.getElementById('snakeGame').classList.contains('hidden')){e.preventDefault();setDir(e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0)}if(!document.getElementById('2048Game').classList.contains('hidden')){const m={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};if(m[e.key]){e.preventDefault();move2048(m[e.key])}}});
+function tickSnake(){dir=nextDir;const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(h.x<0||h.y<0||h.x>=20||h.y>=20||snake.some((p,i)=>i<snake.length-1&&p.x===h.x&&p.y===h.y)){dead=true;stopSnake();saveRecord('snake',snakePts);drawSnake();ctx.fillStyle='#fff';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.fillText('PERDU !',210,205);ctx.font='14px system-ui';ctx.fillText('Clique sur Recommencer',210,232);return}snake.unshift(h);if(h.x===food.x&&h.y===food.y){snakePts+=10;placeFood()}else snake.pop();document.getElementById('snakeScore').textContent='Score : '+snakePts;drawSnake();}
+function drawSnake(){ctx.fillStyle='#080d19';ctx.fillRect(0,0,420,420);ctx.strokeStyle='#17233a';for(let i=0;i<=20;i++){ctx.beginPath();ctx.moveTo(i*cell,0);ctx.lineTo(i*cell,420);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*cell);ctx.lineTo(420,i*cell);ctx.stroke()}ctx.fillStyle='#ff3cac';ctx.shadowColor='#ff3cac';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(food.x*cell+10.5,food.y*cell+10.5,7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;snake.forEach((p,i)=>{ctx.fillStyle=i?'#168da8':'#25e6ff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=i?4:12;ctx.fillRect(p.x*cell+2,p.y*cell+2,17,17)});ctx.shadowBlur=0;}
+let board2048=[],score2048=0;
+function new2048(){board2048=Array(16).fill(0);score2048=0;addTile();addTile();render2048();}
+function addTile(){let empty=board2048.map((v,i)=>v===0?i:-1).filter(i=>i>=0);if(empty.length)board2048[empty[Math.floor(Math.random()*empty.length)]]=Math.random()<.9?2:4;}
+function render2048(){const g=document.getElementById('grid2048');g.innerHTML='';board2048.forEach(v=>{const d=document.createElement('div');d.className='tile';d.dataset.v=v||0;d.textContent=v||'';g.appendChild(d)});document.getElementById('score2048').textContent='Score : '+score2048;}
+function move2048(direction){if(!board2048.length)return;let old=board2048.join(',');for(let n=0;n<4;n++){let line=[];for(let j=0;j<4;j++){let idx=direction==='left'?n*4+j:direction==='right'?n*4+(3-j):direction==='up'?j*4+n:(3-j)*4+n;line.push(board2048[idx])}line=line.filter(Boolean);for(let k=0;k<line.length-1;k++)if(line[k]===line[k+1]){line[k]*=2;score2048+=line[k];if(line[k]===2048)saveRecord('2048',score2048);line.splice(k+1,1)}while(line.length<4)line.push(0);for(let j=0;j<4;j++){let idx=direction==='left'?n*4+j:direction==='right'?n*4+(3-j):direction==='up'?j*4+n:(3-j)*4+n;board2048[idx]=line[j]}}if(old!==board2048.join(',')){addTile();render2048();if(!board2048.some(v=>v===0)&&!canMove2048()){saveRecord('2048',score2048);setTimeout(()=>alert('Plus de coups ! Lance une nouvelle partie.'),50)}}}
+function canMove2048(){for(let r=0;r<4;r++)for(let c=0;c<4;c++){let i=r*4+c;if(c<3&&board2048[i]===board2048[i+1]||r<3&&board2048[i]===board2048[i+4])return true}return false}
+let touchStart=null;document.getElementById('grid2048').addEventListener('touchstart',e=>{touchStart=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});document.getElementById('grid2048').addEventListener('touchend',e=>{if(!touchStart)return;let dx=e.changedTouches[0].clientX-touchStart[0],dy=e.changedTouches[0].clientY-touchStart[1];if(Math.max(Math.abs(dx),Math.abs(dy))>25)move2048(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));touchStart=null},{passive:true});
+let reactionState='idle',reactionTimer=null,startedAt=0,best=null;
+function resetReaction(){clearTimeout(reactionTimer);reactionState='idle';document.getElementById('reactionBox').className='';document.getElementById('reactionBox').textContent='Clique ici pour commencer';document.getElementById('reactionResult').textContent='Ton meilleur temps : '+(best===null?'—':best+' ms');}
+function reactionClick(){const b=document.getElementById('reactionBox');if(reactionState==='idle'){reactionState='wait';b.className='ready';b.textContent='Attends le vert…';reactionTimer=setTimeout(()=>{reactionState='go';startedAt=performance.now();b.className='go';b.textContent='MAINTENANT !'},1000+Math.random()*3000)}else if(reactionState==='wait'){clearTimeout(reactionTimer);reactionState='early';b.className='early';b.textContent='Trop tôt ! Clique pour recommencer.';reactionState='early'}else if(reactionState==='go'){let ms=Math.round(performance.now()-startedAt);if(best===null||ms<best)best=ms;b.className='';b.textContent=ms+' ms — Clique pour rejouer';reactionState='idle';document.getElementById('reactionResult').textContent='Dernier temps : '+ms+' ms · Meilleur : '+best+' ms'}else resetReaction();}
+const emojis=['🚀','🎧','👾','💎','🦄','🔥','⚡','🎮'];let memValues=[],memOpen=[],memMatched=[],memMoves=0,memLock=false;
+function newMemory(){memValues=[...emojis,...emojis].sort(()=>Math.random()-.5);memOpen=[];memMatched=[];memMoves=0;memLock=false;renderMemory();}
+function renderMemory(){let g=document.getElementById('memoryGrid');g.innerHTML='';memValues.forEach((v,i)=>{let b=document.createElement('button');b.className='mem-card'+(memOpen.includes(i)||memMatched.includes(i)?' open':'');b.textContent=memOpen.includes(i)||memMatched.includes(i)?v:'?';b.setAttribute('aria-label','Carte '+(i+1));b.onclick=()=>flipMemory(i);g.appendChild(b)});document.getElementById('memoryMoves').textContent='Coups : '+memMoves+(memMatched.length===16?' · Bravo, gagné !':'');}
+function flipMemory(i){if(memLock||memOpen.includes(i)||memMatched.includes(i))return;memOpen.push(i);if(memOpen.length===2){memMoves++;if(memValues[memOpen[0]]===memValues[memOpen[1]]){memMatched.push(...memOpen);memOpen=[];renderMemory()}else{renderMemory();memLock=true;setTimeout(()=>{memOpen=[];memLock=false;renderMemory()},750)}}else renderMemory();}
+let clickCount=0,clickTime=10,clickInterval=null,clickActive=false;
+function resetClicker(){clearInterval(clickInterval);clickActive=false;clickCount=0;clickTime=10;document.getElementById('clickerScore').textContent='Clics : 0 · Temps : 10 s';document.getElementById('clickerButton').textContent='CLIQUE !';}
+function startClicker(){resetClicker();clickActive=true;clickInterval=setInterval(()=>{clickTime--;document.getElementById('clickerScore').textContent='Clics : '+clickCount+' · Temps : '+clickTime+' s';if(clickTime<=0){clearInterval(clickInterval);clickActive=false;saveRecord('clicker',clickCount);document.getElementById('clickerButton').textContent='TERMINÉ !'}},1000)}
+function clickerTap(){if(!clickActive)return;clickCount++;document.getElementById('clickerScore').textContent='Clics : '+clickCount+' · Temps : '+clickTime+' s'}
+let targetCount=0,targetTime=20,targetInterval=null,targetActive=false;
+function placeTarget(){const arena=document.getElementById('targetArena'),dot=document.getElementById('targetDot');dot.style.left=Math.random()*(arena.clientWidth-48)+'px';dot.style.top=Math.random()*(arena.clientHeight-48)+'px';dot.style.display='block'}
+function resetTarget(){clearInterval(targetInterval);targetActive=false;targetCount=0;targetTime=20;document.getElementById('targetDot').style.display='none';document.getElementById('targetScore').textContent='Cibles touchées : 0 · Temps : 20 s'}
+function startTarget(){resetTarget();targetActive=true;placeTarget();targetInterval=setInterval(()=>{targetTime--;document.getElementById('targetScore').textContent='Cibles touchées : '+targetCount+' · Temps : '+targetTime+' s';if(targetTime<=0){clearInterval(targetInterval);targetActive=false;document.getElementById('targetDot').style.display='none';saveRecord('target',targetCount)}},1000)}
+function hitTarget(){if(!targetActive)return;targetCount++;document.getElementById('targetScore').textContent='Cibles touchées : '+targetCount+' · Temps : '+targetTime+' s';placeTarget()}
+
+function playRps(choice){const opts=['pierre','feuille','ciseaux'],cpu=opts[Math.floor(Math.random()*3)];const win=(choice==='pierre'&&cpu==='ciseaux')||(choice==='feuille'&&cpu==='pierre')||(choice==='ciseaux'&&cpu==='feuille');document.getElementById('rpsResult').textContent='Toi : '+choice+' · Ordi : '+cpu+' — '+(choice===cpu?'Égalité !':win?'Tu gagnes ! 🎉':'L’ordinateur gagne !')}
+let secretNumber=0,guessCount=0;
+function newGuess(){secretNumber=1+Math.floor(Math.random()*100);guessCount=0;document.getElementById('guessInput').value='';document.getElementById('guessResult').textContent='Nouvelle partie ! Trouve le nombre.'}
+function tryGuess(){const v=Number(document.getElementById('guessInput').value);if(!v||v<1||v>100){document.getElementById('guessResult').textContent='Entre un nombre entre 1 et 100.';return}guessCount++;document.getElementById('guessResult').textContent=v===secretNumber?'Bravo ! Trouvé en '+guessCount+' essais 🎉':v<secretNumber?'C’est plus grand !':'C’est plus petit !'}
+function flipCoin(){const heads=Math.random()<.5;document.getElementById('coinFace').textContent=heads?'🟡':'⚪';document.getElementById('coinResult').textContent=heads?'PILE !':'FACE !'}
+let mathAnswer=0,mathPoints=0;
+function newMath(){const a=1+Math.floor(Math.random()*12),b=1+Math.floor(Math.random()*12),op=Math.random()<.5?'+':'×';mathAnswer=op==='+'?a+b:a*b;document.getElementById('mathQuestion').textContent=a+' '+op+' '+b+' = ?';document.getElementById('mathInput').value='';document.getElementById('mathFeedback').textContent='À toi !'}
+function answerMath(){const v=Number(document.getElementById('mathInput').value);if(v===mathAnswer){mathPoints++;document.getElementById('mathFeedback').textContent='Exact ! Bien joué.';document.getElementById('mathScore').textContent='Score : '+mathPoints;newMath()}else document.getElementById('mathFeedback').textContent='Pas tout à fait, réessaie !'}
+let moleTimer=null,moleScore=0,moleTime=15,moleActive=false;
+function buildMoles(){const g=document.getElementById('moleGrid');g.innerHTML='';for(let i=0;i<9;i++){const b=document.createElement('button');b.className='mole-cell';b.onclick=()=>{if(moleActive&&b.classList.contains('active')){moleScore++;document.getElementById('moleScore').textContent='Score : '+moleScore+' · Temps : '+moleTime+' s';setMole()}};g.appendChild(b)}}
+function setMole(){const cells=[...document.querySelectorAll('.mole-cell')];cells.forEach(c=>{c.classList.remove('active');c.textContent=''});const c=cells[Math.floor(Math.random()*cells.length)];c.classList.add('active');c.textContent='🐹'}
+function startMole(){clearInterval(moleTimer);buildMoles();moleScore=0;moleTime=15;moleActive=true;setMole();document.getElementById('moleScore').textContent='Score : 0 · Temps : 15 s';moleTimer=setInterval(()=>{moleTime--;document.getElementById('moleScore').textContent='Score : '+moleScore+' · Temps : '+moleTime+' s';if(moleTime<=0){clearInterval(moleTimer);moleActive=false;document.getElementById('moleScore').textContent='Terminé ! Score final : '+moleScore}},1000)}
+const typingTexts=['Les mini jeux sont amusants et rapides.','PLAYZONE est la meilleure arcade du quartier.','Un peu de patience et beaucoup de concentration.','Les étoiles brillent dans le ciel ce soir.'];
+function newTyping(){const t=typingTexts[Math.floor(Math.random()*typingTexts.length)];document.getElementById('typingPhrase').textContent=t;document.getElementById('typingInput').value='';document.getElementById('typingResult').textContent='Recopie la phrase puis vérifie.'}
+function checkTyping(){const t=document.getElementById('typingPhrase').textContent,v=document.getElementById('typingInput').value;document.getElementById('typingResult').textContent=v===t?'Parfait ! Aucune erreur 🎉':'Pas encore exact. Continue !'}
+const colorSet=['#ff3cac','#25e6ff','#8b5cf6','#ffd166','#06d6a0','#ef476f'];let rightColor='';
+function newColor(){rightColor=colorSet[Math.floor(Math.random()*colorSet.length)];document.getElementById('colorPreview').style.background=rightColor;const choices=[rightColor,...colorSet.filter(c=>c!==rightColor).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);const g=document.getElementById('colorChoices');g.innerHTML='';choices.forEach(c=>{const b=document.createElement('button');b.className='color-swatch';b.style.background=c;b.onclick=()=>{document.getElementById('colorResult').textContent=c===rightColor?'Bonne réponse ! 🎉':'Raté ! Essaie encore.';if(c===rightColor)setTimeout(newColor,650)};g.appendChild(b)});document.getElementById('colorResult').textContent='Quelle couleur correspond ?'}
+let simonSeq=[],simonPos=0,simonReady=false;
+function startSimon(){simonSeq=[];simonPos=0;simonReady=false;nextSimon()}
+function nextSimon(){simonSeq.push(Math.floor(Math.random()*4));simonPos=0;simonReady=true;document.getElementById('simonStatus').textContent='Niveau '+simonSeq.length+' — répète la séquence'}
+function simonPress(n){if(!simonReady)return;if(simonSeq[simonPos]!==n){simonReady=false;document.getElementById('simonStatus').textContent='Oups ! Perdu au niveau '+simonSeq.length+'. Recommence !';return}simonPos++;if(simonPos===simonSeq.length){simonReady=false;document.getElementById('simonStatus').textContent='Bravo ! Niveau suivant…';setTimeout(nextSimon,700)}}
+
+
+// --- Profils et classement local PLAYZONE (sans serveur externe) ---
+window.pzProfileId = localStorage.getItem('pz_current_profile') || '';
+let pzProfile = null;
+const pzGameNames={snake:'Snake Neon','2048':'2048',clicker:'Clicker Turbo',target:'Chasse aux cibles'};
+const pzCountries={'Belgique':'🇧🇪','France':'🇫🇷','Suisse':'🇨🇭','Canada':'🇨🇦','Luxembourg':'🇱🇺','Maroc':'🇲🇦','Algérie':'🇩🇿','Tunisie':'🇹🇳','Espagne':'🇪🇸','Italie':'🇮🇹','Allemagne':'🇩🇪','Royaume-Uni':'🇬🇧','États-Unis':'🇺🇸','Brésil':'🇧🇷','Autre':'🌍'};
+function pzGetPlayers(){try{return JSON.parse(localStorage.getItem('pz_players')||'[]')}catch(e){return []}}
+function pzSetPlayers(players){localStorage.setItem('pz_players',JSON.stringify(players))}
+function pzEscape(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function pzCurrentPlayer(){return pzGetPlayers().find(p=>p.id===window.pzProfileId)||null}
+function pzInit(){
+  pzProfile=pzCurrentPlayer();
+  if(pzProfile){pzShowProfile();pzUpdateLocalLeaderboard();}
+  else document.getElementById('profileGate').classList.remove('hidden');
+}
+function pzShowProfile(){
+  document.getElementById('profileGate').classList.add('hidden');
+  document.getElementById('profileChip').textContent='👤 '+pzProfile.username+' · Changer';
+}
+function pzSwitchPlayer(){
+  document.getElementById('playerName').value='';
+  document.getElementById('playerCountry').value='';
+  document.getElementById('profileError').textContent='Crée un autre profil sur cet appareil.';
+  document.getElementById('profileGate').classList.remove('hidden');
+}
+document.getElementById('profileForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const username=document.getElementById('playerName').value.trim();
+  const country=document.getElementById('playerCountry').value;
+  const err=document.getElementById('profileError');
+  if(!/^[A-Za-z0-9_]{3,18}$/.test(username)){err.textContent='Pseudo : 3 à 18 caractères, lettres, chiffres ou _. ';return;}
+  if(!country){err.textContent='Choisis ton pays.';return;}
+  const players=pzGetPlayers();
+  if(players.some(p=>p.username.toLowerCase()===username.toLowerCase())){err.textContent='Ce pseudo existe déjà sur cet appareil.';return;}
+  const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  pzProfile={id,username,country,createdAt:Date.now()};
+  players.push(pzProfile);pzSetPlayers(players);
+  window.pzProfileId=id;localStorage.setItem('pz_current_profile',id);
+  pzShowProfile();pzUpdateLocalLeaderboard();updateRecords();
+});
+function pzUpdateLocalLeaderboard(){
+  const players=pzGetPlayers();
+  const ranked=players.map(p=>{
+    const total=['snake','2048','clicker','target'].reduce((sum,g)=>sum+Number(localStorage.getItem('pz_'+p.id+'_'+g)||0),0);
+    const played=['snake','2048','clicker','target'].filter(g=>Number(localStorage.getItem('pz_'+p.id+'_'+g)||0)>0).length;
+    return {...p,total,played};
+  }).sort((a,b)=>b.total-a.total);
+  const box=document.getElementById('leaderboardRows');
+  if(!ranked.length){box.innerHTML='<div class="game-message">Crée ton profil pour entrer dans le classement !</div>';return;}
+  box.innerHTML=ranked.slice(0,20).map((p,i)=>
+    '<div class="leader-row"><div class="rank">#'+(i+1)+'</div><div><div class="leader-name">'+pzEscape(p.username)+(p.id===window.pzProfileId?' <span style="color:#25e6ff">(toi)</span>':'')+'</div><div class="leader-country">'+(pzCountries[p.country]||'🌍')+' '+pzEscape(p.country)+' · '+p.played+' jeux</div></div><div class="leader-points">'+p.total.toLocaleString('fr-FR')+' pts</div></div>'
+  ).join('');
+  document.getElementById('globalStatus').textContent='Classement local · sauvegardé automatiquement sur cet appareil';
+}
+pzInit();
+
+new2048();newMemory();resetReaction();drawSnake();updateRecords();
+</script>
+</body>
+</html>
